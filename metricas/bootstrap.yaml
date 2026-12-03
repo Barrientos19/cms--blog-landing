@@ -1,0 +1,60 @@
+# Sitios que observa el colector de métricas del profe (metrics-navigation).
+# Se carga con BOOTSTRAP_FILE al arrancar el colector (ver metricas/README.md).
+#
+# Las claves pk_... son PÚBLICAS por diseño (van en el HTML) y solo permiten ESCRIBIR eventos.
+# Lo que protege los datos es la lista de orígenes de cada canal: solo se aceptan eventos
+# que vengan de esos sitios.
+#
+# TODO antes de publicar: cambia `TU-USUARIO` y `TU-PROYECTO` por tus URLs reales y quita el
+# comentario de las líneas marcadas «PRODUCCIÓN».
+
+sites:
+  - slug: blog
+    name: Mi Blog (GitHub Pages)
+    type: propia
+    timezone: America/Mexico_City
+    tags: [blog, pages]
+    domains:
+      - host: localhost:8081
+        type: temporal
+        environment: local
+        canonical: false
+      # PRODUCCIÓN: GitHub Pages
+      # - host: TU-USUARIO.github.io
+      #   type: plataforma
+      #   environment: production
+      #   canonical: true
+    channels:
+      - type: beacon
+        origin_mode: pattern
+        origins:
+          - http://localhost:8081
+          # PRODUCCIÓN: https://TU-USUARIO.github.io
+        environments: [local, production]
+        # Si el blog es un "project page" (TU-USUARIO.github.io/NOMBRE-REPO/), añade:
+        # path_prefix: /NOMBRE-REPO/
+        key_ref: literal:pk_live_blog_ddd2df6121a0255987a6922eb4063f07
+
+  - slug: landing
+    name: Landing profesional (Vercel)
+    type: propia
+    timezone: America/Mexico_City
+    tags: [landing, vercel]
+    domains:
+      - host: localhost:8082
+        type: temporal
+        environment: local
+        canonical: false
+      # PRODUCCIÓN: Vercel
+      # - host: TU-PROYECTO.vercel.app
+      #   type: plataforma
+      #   environment: production
+      #   canonical: true
+    channels:
+      - type: beacon
+        origin_mode: pattern
+        origins:
+          - http://localhost:8082
+          # PRODUCCIÓN: https://TU-PROYECTO.vercel.app
+        environments: [local, production]
+        key_ref: literal:pk_live_landing_c925443d909683235495c338a9298a4a
