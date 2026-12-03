@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMS · Blog y Landing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="lateral" id="lateral">
+      <div class="marca">
+        <span class="marca-punto"></span>
+        <div>
+          <strong>CMS</strong>
+          <small>Blog y Landing</small>
+        </div>
+      </div>
+      <nav id="menu" aria-label="Secciones"></nav>
+      <div class="estado-apis" id="estadoApis"></div>
+    </aside>
+
+    <main class="contenido">
+      <header class="barra">
+        <button class="btn-menu" id="btnMenu" aria-label="Abrir menú">☰</button>
+        <div>
+          <p class="miga" id="miga"></p>
+          <h1 id="titulo"></h1>
+        </div>
+        <div class="acciones" id="acciones"></div>
+      </header>
+      <section id="vista"></section>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
