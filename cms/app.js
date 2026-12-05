@@ -155,6 +155,73 @@
 
   const seccionPorId = (id) => SECCIONES.find((s) => s.id === id);
 
+  // --- Vista previa ---------------------------------------------------------------------------------------
+  // Abre el sitio real (?preview=1) en un modal o en otra pestaña y le manda por postMessage lo que hay
+  // en el editor en este momento, sin guardar ni publicar. El sitio no envía métricas en ese modo.
+  const SITIOS = {
+    blog: window.CMS_SITIO_BLOG || `http://${host}:8081`,
+    landing: window.CMS_SITIO_LANDING || `http://${host}:8082`,
+  };
+  let previa = null; // { api, fuente, origen, marco, pestana }
+
+  function enviarPrevia() {
+    if (!previa) return;
+    const mensaje = { tipo: 'cms-preview', ...previa.fuente() };
+    const destinos = [previa.marco?.contentWindow, previa.pestana && !previa.pestana.closed ? previa.pestana : null];
+    destinos.forEach((v) => v?.postMessage(mensaje, previa.origen));
+  }
+
+  function cerrarPrevia() {
+    $('#previa')?.remove();
+    previa = null;
+  }
+
+  function abrirPrevia(api, fuente) {
+    cerrarPrevia();
+    const url = `${SITIOS[api]}/?preview=1`;
+    const modal = document.createElement('div');
+    modal.className = 'previa';
+    modal.id = 'previa';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-label', 'Vista previa');
+    modal.innerHTML = `
+      <div class="previa-barra">
+        <strong>Vista previa · ${esc(APIS[api].nombre)}</strong>
+        <span class="previa-nota">Sin guardar ni publicar</span>
+        <div class="segmento" role="group" aria-label="Dispositivo">
+          <button type="button" data-disp="escritorio" aria-pressed="true">Escritorio</button>
+          <button type="button" data-disp="movil" aria-pressed="false">Móvil</button>
+        </div>
+        <button type="button" class="btn btn-sec btn-chico" data-pestana>Abrir en pestaña</button>
+        <button type="button" class="btn btn-chico" data-cerrar-previa>Cerrar</button>
+      </div>
+      <div class="previa-escenario" data-disp-actual="escritorio">
+        <iframe class="previa-marco" title="Vista previa del sitio" src="${esc(url)}"></iframe>
+      </div>`;
+    document.body.append(modal);
+    previa = { api, fuente, origen: new URL(url).origin, marco: modal.querySelector('iframe'), pestana: null };
+    previa.marco.addEventListener('load', enviarPrevia);
+    modal.addEventListener('click', (e) => {
+      if (e.target.closest('[data-cerrar-previa]')) return cerrarPrevia();
+      const d = e.target.closest('[data-disp]');
+      if (d) {
+        modal.querySelector('.previa-escenario').dataset.dispActual = d.dataset.disp;
+        modal.querySelectorAll('[data-disp]').forEach((b) => b.setAttribute('aria-pressed', String(b === d)));
+      }
+      if (e.target.closest('[data-pestana]')) {
+        previa.pestana = window.open(url, 'cms-vista-previa');
+        if (!previa.pestana) aviso('El navegador bloqueó la pestaña nueva.', true);
+      }
+    });
+  }
+
+  // El sitio avisa cuando está listo para recibir el contenido (modal o pestaña).
+  window.addEventListener('message', (e) => {
+    if (!previa || e.data?.tipo !== 'cms-preview-listo') return;
+    if (e.source === previa.marco?.contentWindow || e.source === previa.pestana) enviarPrevia();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarPrevia(); });
+
   // --- Errores de validación de la API (422) ------------------------------------------
   function traducir(err) {
     const ctx = err.ctx || {};
@@ -442,6 +509,7 @@
           ${tieneEstado ? `<div class="segmento" role="group" aria-label="Estado">
             <button type="button" data-estado="borrador">Borrador</button>
             <button type="button" data-estado="publicado">Publicado</button></div>` : ''}
+          <button type="button" class="btn btn-sec btn-chico" data-previa>Vista previa</button>
           ${s.unico ? '' : '<button class="btn btn-peligro btn-chico" data-eliminar>Eliminar</button>'}
         </div>
       </div>
@@ -527,11 +595,15 @@
       guardarRespaldo(clave, { ts: Date.now(), datos: leer() });
       marcar('pendiente');
       programar(700);
+      enviarPrevia();
     });
 
     $('#vista').onclick = async (e) => {
       if (e.target.closest('[data-reintentar]')) { actualizarEstadoApis(); return; }
       if (e.target.closest('[data-volver]')) return volver();
+      if (e.target.closest('[data-previa]')) {
+        return abrirPrevia(s.api, () => ({ coleccion: s.ruta.slice(1), unico: !!s.unico, id: registro.id, registro: leer() }));
+      }
       const b = e.target.closest('[data-estado]');
       if (b && b.dataset.estado !== estado) {
         estado = b.dataset.estado; pintarEstado();
@@ -612,6 +684,7 @@
   // --- Navegación ------------------------------------------------------------------------------------
   // #seccion  -> lista      #seccion/12 -> editor del registro 12      #landing-perfil -> editor del perfil
   async function mostrar() {
+    cerrarPrevia();
     if (salirDelEditor) await salirDelEditor(); // guarda lo pendiente y descarta borradores en blanco
     const [id, registro] = (location.hash.slice(1) || SECCIONES[0].id).split('/');
     $('#lateral').classList.remove('abierto');

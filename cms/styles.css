@@ -173,3 +173,18 @@ dialog h2 { margin-bottom: 18px; font-size: 1.25rem; }
   background: rgba(251, 191, 36, .08); border: 1px solid rgba(251, 191, 36, .35); color: var(--aviso);
   padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: .9rem;
 }
+
+/* --- vista previa ---------------------------------------------------------------- */
+.segmento button[aria-pressed="true"] { background: rgba(0, 242, 196, .16); color: var(--acento); }
+.previa { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: rgba(5, 9, 14, .92); }
+.previa-barra {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px;
+  background: var(--bg-lateral); border-bottom: 1px solid var(--borde);
+}
+.previa-nota { color: var(--aviso); font-size: .85rem; margin-right: auto; }
+.previa-escenario { flex: 1; min-height: 0; display: flex; justify-content: center; padding: 0; }
+.previa-marco { width: 100%; height: 100%; border: 0; background: #fff; }
+.previa-escenario[data-disp-actual="movil"] { padding: 16px 0; }
+.previa-escenario[data-disp-actual="movil"] .previa-marco {
+  width: min(390px, 100%); border: 1px solid var(--borde-acento); border-radius: 22px;
+}

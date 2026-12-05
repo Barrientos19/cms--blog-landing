@@ -43,6 +43,14 @@ API de inmediato y se abre un editor cuya dirección apunta al registro (`#blog-
 - Un borrador que se abre y se deja en blanco se elimina solo al salir.
 - Los cambios sobre un elemento ya *publicado* se guardan en vivo.
 
+## Vista previa
+
+En el editor, **Vista previa** abre el sitio real (blog o landing) en un modal con lo que hay escrito en ese
+momento, **sin guardar ni publicar**, y se actualiza al teclear. Incluye selector *Escritorio / Móvil* y
+*Abrir en pestaña*. El sitio se abre con `?preview=1`: muestra el banner «Modo Vista Previa — Cambios sin
+publicar» y **no envía métricas** al colector. Los sitios se buscan en los puertos 8081/8082; para otros
+destinos define `window.CMS_SITIO_BLOG` / `window.CMS_SITIO_LANDING`.
+
 ## Endpoints
 
 **API del Blog:** `/proyectos`, `/ideas`

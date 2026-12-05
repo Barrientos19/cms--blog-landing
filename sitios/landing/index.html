@@ -6,6 +6,20 @@
     <title>Barrientos | Ingeniero en Software</title>
      <link rel="stylesheet" href="landing.css" />
 
+    <!-- Vista previa del CMS (?preview=1): no se envía nada al colector. -->
+    <script>
+      if (/[?&]preview=1(&|$)/.test(location.search)) (function () {
+        var colector = 'mi-colector-metricas.onrender.com';
+        var es = function (u) { return String(u && u.url || u).indexOf(colector) > -1; };
+        var sb = navigator.sendBeacon && navigator.sendBeacon.bind(navigator);
+        if (sb) navigator.sendBeacon = function (u, d) { return es(u) ? true : sb(u, d); };
+        var f = window.fetch && window.fetch.bind(window);
+        if (f) window.fetch = function (u, o) { return es(u) ? Promise.resolve(new Response(null, { status: 204 })) : f(u, o); };
+        var ab = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function (m, u) { if (es(u)) u = 'data:,'; return ab.apply(this, [m, u].concat([].slice.call(arguments, 2))); };
+      })();
+    </script>
+
     <!-- Métricas: baliza del colector (metrics-navigation). Sin cookies, IP anonimizada.
          Al publicar en Vercel cambia el origen de src por la URL HTTPS del colector desplegado. -->
     <script

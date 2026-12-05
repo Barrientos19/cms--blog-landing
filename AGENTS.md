@@ -48,6 +48,10 @@ python -m pytest tests/test_apis.py::test_etag_y_304 -q # single test
   accept `window.CMS_API_BLOG` / `window.CMS_API_LANDING` overrides; the CMS does not.
 - Tests use temporary SQLite DBs (`tests/test_apis.py`); importing `blog_api.main` /
   `landing_api.main` creates the default `.db` files, so delete them to reset seeds.
+- Vista previa: `cms/app.js` (`abrirPrevia`) abre el sitio con `?preview=1` y le envía el registro del
+  editor por `postMessage` (`cms-preview`; el sitio avisa con `cms-preview-listo`). `cms-contenido.js` lo
+  mezcla con `/exportar` y pinta un banner. En ese modo un script inline en `index.html` bloquea
+  `sendBeacon`/`fetch`/XHR hacia el colector; la etiqueta del beacon y sus `data-key` no se tocan.
 - Beacon scripts live in `sitios/blog/index.html` and `sitios/landing/index.html`. For local
   metrics they point to `http://localhost:8000`; production requires an HTTPS collector.
   See `metricas/README.md` and `metricas/colector-cors.patch`.

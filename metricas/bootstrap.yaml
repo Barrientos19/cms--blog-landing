@@ -19,19 +19,19 @@ sites:
         type: temporal
         environment: local
         canonical: false
-      # PRODUCCIÓN: GitHub Pages
-      # - host: TU-USUARIO.github.io
-      #   type: plataforma
-      #   environment: production
-      #   canonical: true
+      - host: barrientos19.github.io
+        type: plataforma
+        environment: production
+        canonical: true
     channels:
       - type: beacon
         origin_mode: pattern
         origins:
           - http://localhost:8081
-          # PRODUCCIÓN: https://TU-USUARIO.github.io
+          - https://barrientos19.github.io
         environments: [local, production]
         # Si el blog es un "project page" (TU-USUARIO.github.io/NOMBRE-REPO/), añade:
+        # Solo si el blog se publica como project page (https://barrientos19.github.io/NOMBRE-REPO/):
         # path_prefix: /NOMBRE-REPO/
         key_ref: literal:pk_live_blog_ddd2df6121a0255987a6922eb4063f07
 
@@ -45,16 +45,15 @@ sites:
         type: temporal
         environment: local
         canonical: false
-      # PRODUCCIÓN: Vercel
-      # - host: TU-PROYECTO.vercel.app
-      #   type: plataforma
-      #   environment: production
-      #   canonical: true
+      - host: milanding-beta.vercel.app
+        type: plataforma
+        environment: production
+        canonical: true
     channels:
       - type: beacon
         origin_mode: pattern
         origins:
           - http://localhost:8082
-          # PRODUCCIÓN: https://TU-PROYECTO.vercel.app
+          - https://milanding-beta.vercel.app
         environments: [local, production]
         key_ref: literal:pk_live_landing_c925443d909683235495c338a9298a4a
